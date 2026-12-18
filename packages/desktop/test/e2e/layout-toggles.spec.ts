@@ -72,10 +72,10 @@ test.describe('Layout panel toggles', () => {
   })
 
   // Regression for the gap left between the sidebar and editor when the
-  // sidebar collapses to its 45px icon strip (rightColumn=''). The store's
+  // files/search/toc panel is closed (rightColumn=''). The store's
   // `sideBarWidth` is clamped to ≥220, so the editor's max-width must come
   // from the *effective* sidebar width, not the raw store value.
-  test('Editor fills width after collapsing sidebar to icon strip', async() => {
+  test('Editor fills width after closing the sidebar panel', async() => {
     // Ensure sidebar is visible.
     const sideBar = page.locator('.side-bar')
     if (!(await sideBar.isVisible())) {
@@ -90,9 +90,9 @@ test.describe('Layout panel toggles', () => {
       )
     }
 
-    // Open search panel and then collapse it back to the icon strip by
-    // clicking the search icon. We use a locator-based click (not a DOM
-    // .click()) so Playwright handles focus/activation correctly.
+    // Open search panel and then close it by clicking the search icon.
+    // We use a locator-based click (not a DOM .click()) so Playwright
+    // handles focus/activation correctly.
     const searchIcon = page.locator('.side-bar .left-column > ul').first().locator('li').nth(1)
 
     // Step 1: ensure rightColumn='search' (sidebar width ≥ 220 with the
@@ -110,13 +110,14 @@ test.describe('Layout panel toggles', () => {
       await page.waitForTimeout(250)
     }
 
-    // Step 2: click search icon again to collapse to icon strip. The sidebar
-    // shrinks to its 45px icon column (+1px border-right = 46px outer width).
+    // Step 2: click search icon again to hide the search panel. The top
+    // tabs stay put, so the sidebar keeps its expanded width (≥220).
     await searchIcon.click()
     await page.waitForFunction(
       () => {
+        const search = document.querySelector('.side-bar .side-bar-search') as HTMLElement | null
         const sb = document.querySelector('.side-bar') as HTMLElement | null
-        return !!sb && sb.getBoundingClientRect().width <= 50
+        return !!sb && sb.getBoundingClientRect().width >= 220 && (!search || search.offsetParent === null)
       },
       null,
       { timeout: 5000 }
@@ -131,11 +132,10 @@ test.describe('Layout panel toggles', () => {
         viewportWidth: window.innerWidth
       }
     })
-    // Sidebar is the 45px icon strip (+1px border). The editor must consume
-    // the remaining viewport width — before the fix it was capped by the
-    // store's `sideBarWidth` (clamped to ≥220), leaving a 175+ px gap to the
-    // right of the editor.
-    expect(sideBarWidth).toBeLessThanOrEqual(50)
+    // Sidebar stays at its expanded width. The editor must consume the
+    // remaining viewport width — before the effective-width fix it was
+    // capped by a stale store value, leaving a gap to the right of the editor.
+    expect(sideBarWidth).toBeGreaterThanOrEqual(220)
     expect(Math.abs(editorWidth - (viewportWidth - sideBarWidth))).toBeLessThanOrEqual(1)
   })
 })

@@ -67,13 +67,12 @@ export const useLayoutStore = defineStore('layout', () => {
   // survive restart as the default editing size.
   const editorZoom = ref(1)
 
-  // Actual rendered sidebar width. `sideBarWidth` is the right-column width
-  // (clamped to ≥220 by `normalizeSideBarWidth`); when `rightColumn` is empty
-  // the sidebar collapses to its 45px icon strip. Consumers that need to
-  // subtract the sidebar from viewport space must use this, not the raw ref.
+  // Actual rendered sidebar width. `sideBarWidth` is clamped to ≥220 by
+  // `normalizeSideBarWidth`. The files/search/toc tabs sit in a top bar, so an
+  // empty `rightColumn` still occupies the stored width. Consumers that need
+  // to subtract the sidebar from viewport space must use this, not the raw ref.
   const effectiveSideBarWidth = computed<number>(() => {
     if (!showSideBar.value) return 0
-    if (!rightColumn.value) return 45
     return Number(sideBarWidth.value)
   })
 

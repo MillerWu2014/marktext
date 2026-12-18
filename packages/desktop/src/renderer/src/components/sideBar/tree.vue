@@ -1,9 +1,5 @@
 <template>
   <div class="tree-view">
-    <div class="title">
-      <!-- Placeholder -->
-    </div>
-
     <!-- Opened tabs -->
     <div v-if="openedFilesInSidebar" class="opened-files">
       <div class="title">
@@ -177,9 +173,9 @@ const props = defineProps<{
 
 const depth = 0
 // Persist the section collapse state (#2421). The tree is rendered under a
-// v-if and is destroyed when the sidebar collapses to its icon strip, so local
-// refs reset to expanded on re-open. Back them with localStorage (like the
-// sidebar width) so the state survives a re-mount and app restart.
+// v-if and is destroyed when the files panel is closed, so local refs reset
+// to expanded on re-open. Back them with localStorage (like the sidebar width)
+// so the state survives a re-mount and app restart.
 const SHOW_DIRECTORIES_KEY = 'side-bar-show-directories'
 const SHOW_OPENED_FILES_KEY = 'side-bar-show-opened-files'
 const readSectionExpanded = (key: string): boolean => localStorage.getItem(key) !== 'false'
@@ -301,15 +297,6 @@ onMounted(() => {
   flex-direction: column;
   height: 100%;
 }
-.tree-view > .title {
-  height: 35px;
-  line-height: 35px;
-  padding: 0 15px;
-  display: flex;
-  flex-shrink: 0;
-  flex-direction: row-reverse;
-}
-
 .icon-arrow {
   margin-right: 5px;
   transition: transform 0.25s ease-out;
