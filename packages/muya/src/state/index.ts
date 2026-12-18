@@ -224,7 +224,11 @@ class JSONState {
     }
 
     getMarkdown() {
-        return this.getMarkdownFromState(this.getState());
+        // Serialize the live tree. `getState()` is a full `structuredClone` of
+        // the document; the markdown generator only reads (list-meta clones
+        // locally). Callers that inject sentinels must pass their own snapshot
+        // to `getMarkdownFromState`.
+        return this.getMarkdownFromState(this._state);
     }
 
     getTOC() {

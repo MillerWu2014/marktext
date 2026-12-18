@@ -329,7 +329,8 @@ export const useCommentsStore = defineStore('comments', () => {
   }
 
   const followMarkdown = (tabId: string, markdown: string): void => {
-    const threads = ensureTab(tabId)
+    const threads = byTab.value[tabId]
+    if (!threads?.length) return
     let becameOrphaned = false
     for (let i = 0; i < threads.length; i++) {
       const before = threads[i]!

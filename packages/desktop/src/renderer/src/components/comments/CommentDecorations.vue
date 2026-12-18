@@ -87,6 +87,13 @@ const recomputeUnderlines = (): void => {
     return
   }
 
+  // No underlines to place: skip the full-editor text walk.
+  if (threadsToDraw.value.length === 0) {
+    underlineRects.value = []
+    leaderD.value = ''
+    return
+  }
+
   const searchIndex = prepareQuoteSearch(root)
   const markdown = currentFile.value?.markdown ?? ''
   const rects: UnderlineRect[] = []
