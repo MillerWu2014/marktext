@@ -52,6 +52,11 @@ class JSONState {
 
     private _state: TState[] = [];
 
+    // Bumped when `_state` is replaced or OT-applied so the inline renderer
+    // can reuse reference-definition labels across one full-document render
+    // instead of cloning the tree on every paragraph.
+    private _stateGeneration = 0;
+
     constructor(private _muya: Muya, stateOrMarkdown: TState[] | string) {
         this.setContent(stateOrMarkdown);
     }
@@ -63,6 +68,7 @@ class JSONState {
         if (op === null)
             return;
         this._state = asState(json1.type.apply(asDoc(this._state), op));
+        this._stateGeneration++;
     }
 
     setContent(content: TState[] | string) {
@@ -80,6 +86,7 @@ class JSONState {
             this._setState(content);
         else
             this._setMarkdown(content);
+        this._stateGeneration++;
     }
 
     private _setState(state: TState[]) {
@@ -221,6 +228,16 @@ class JSONState {
 
     getState(): TState[] {
         return deepClone(this._state);
+    }
+
+    // Live tree. Callers must only read; `getState()` clones when they need a
+    // snapshot that can outlive the next edit.
+    peekState(): TState[] {
+        return this._state;
+    }
+
+    get stateGeneration(): number {
+        return this._stateGeneration;
     }
 
     getMarkdown() {

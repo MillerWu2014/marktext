@@ -14,6 +14,7 @@ const debug = logger('inlineRenderer:');
 class InlineRenderer {
     public labels: Labels = new Map();
     public renderer: Renderer;
+    private _labelsGeneration = -1;
 
     constructor(public muya: Muya) {
         this.renderer = new Renderer(muya, this);
@@ -75,7 +76,12 @@ class InlineRenderer {
     }
 
     private _collectReferenceDefinitions() {
-        const state = this.muya.editor.jsonState.getState();
+        const jsonState = this.muya.editor.jsonState;
+        if (jsonState.stateGeneration === this._labelsGeneration)
+            return;
+        this._labelsGeneration = jsonState.stateGeneration;
+
+        const state = jsonState.peekState();
         const labels = new Map();
 
         const travel = (sts: TState[]) => {
