@@ -46,6 +46,9 @@ const loadComponent = (deps: Record<string, unknown>) => {
   const js = ts.transpileModule(noImports, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 }
   }).outputText
+  // Inject whatever makeDeps provides. A hardcoded destructure here drifted
+  // from sourceCode.vue (useLayoutStore after editor zoom) and failed every PR.
+  const names = Object.keys(deps)
   // Running the compiled setup needs the Function constructor; there is no
   // module loader to hand it the swapped-in dependency object otherwise.
   // eslint-disable-next-line no-new-func
@@ -53,10 +56,7 @@ const loadComponent = (deps: Record<string, unknown>) => {
     '__deps',
     'exports',
     'module',
-    `const { _defineComponent, ref, watch, onMounted, onBeforeUnmount, nextTick,
-      useEditorStore, usePreferencesStore, storeToRefs, codeMirror,
-      setCursorAtFirstLine, setTextDirection, getWordCount, adjustCursor, bus,
-      oneDarkThemes, railscastsThemes } = __deps
+    `const { ${names.join(', ')} } = __deps
     ${js}
     return module.exports`
   ) as (deps: Record<string, unknown>, exports: object, module: object) => SetupModule
@@ -74,7 +74,16 @@ const makeDeps = (over: Record<string, unknown> = {}) => ({
   nextTick: () => Promise.resolve(),
   useEditorStore: () => ({ LISTEN_FOR_CONTENT_CHANGE: () => {} }),
   usePreferencesStore: () => ({}),
-  storeToRefs: () => ({ theme: ref(''), sourceCode: ref(true), currentFile: ref(null) }),
+  useLayoutStore: () => ({}),
+  storeToRefs: () => ({
+    theme: ref(''),
+    sourceCode: ref(true),
+    currentFile: ref(null),
+    editorZoom: ref(1)
+  }),
+  editorZoomStyle: () => ({}),
+  findMarkdownHeadingLine: () => -1,
+  scrollSourceEditorToLine: () => {},
   codeMirror: () => ({}),
   setCursorAtFirstLine: vi.fn(),
   setTextDirection: () => {},
@@ -116,6 +125,18 @@ const bootHandler = (cm: StubCM, deps: Record<string, unknown> = makeDeps()) => 
 }
 
 describe('sourceCode handleImageAction', () => {
+  it('stubs every runtime import so a new sourceCode.vue import cannot silently break CI', () => {
+    const src = readFileSync(vuePath, 'utf8')
+    const { descriptor } = parse(src)
+    const compiled = compileScript(descriptor, { id: 'test' })
+    const deps = makeDeps()
+    const missing = Object.entries(compiled.imports ?? {})
+      .filter(([, info]) => !(info as { isType?: boolean }).isType)
+      .map(([local]) => local)
+      .filter((name) => !(name in deps))
+    expect(missing).toEqual([])
+  })
+
   it('rewrites ![id](old) to ![alt](result) on the matched line', () => {
     const cm = makeCM('![abc123](old.png) tail', { line: 0, ch: 0 }, { line: 0, ch: 0 })
     bootHandler(cm)({ id: 'abc123', result: 'new.png', alt: 'cat' })

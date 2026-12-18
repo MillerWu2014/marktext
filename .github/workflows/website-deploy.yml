@@ -63,8 +63,10 @@ jobs:
         run: pnpm --filter marktext-website run cf:build
 
       # ---- Production deploy: develop push ----
+      # Skip when the fork has no Cloudflare credentials; lint/build/cf:build
+      # still run so a docs change cannot hide a compile break.
       - name: Deploy (production)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop' && secrets.CLOUDFLARE_API_TOKEN != ''
         run: pnpm --filter marktext-website exec wrangler deploy
 
       # ---- Preview deploy: pull_request ----
@@ -78,7 +80,7 @@ jobs:
       # notice on the PR rather than failing the build.
       - name: Deploy preview
         id: preview
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && secrets.CLOUDFLARE_API_TOKEN != ''
         working-directory: packages/website
         run: |
           set +e
