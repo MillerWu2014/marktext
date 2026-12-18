@@ -157,11 +157,19 @@ const handleLeftBottomClick = (name: string): void => {
   width: 100%;
   display: flex;
   flex-direction: row;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
   flex-shrink: 0;
+  position: relative;
   box-sizing: border-box;
   border-bottom: 1px solid var(--itemBgColor);
+}
+
+/* Out of flow so files/search/toc stay centered in the full bar width. */
+.left-column ul.bottom {
+  position: absolute;
+  right: 0;
+  top: 0;
 }
 
 .left-column > ul {
