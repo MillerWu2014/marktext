@@ -69,6 +69,10 @@ export type GfmRules = typeof gfmRules;
 export const inlineExtensionRules = {
     // eslint-disable-next-line regexp/no-super-linear-backtracking
     inline_math: /^(\$)((?:[^$\\]|\\.)+)(\\*)\1(?!\1)/,
+    // TeX delimiters. First closer wins; `tryLatexMath` runs before backlash
+    // so `\(` / `\[` are not consumed as escaped punctuation.
+    latex_inline_math: /^\\\(([\s\S]+?)\\\)/,
+    latex_display_math: /^\\\[([\s\S]+?)\\\]/,
     // This is not the best regexp, because it not support `2^2\\^`.
     superscript: /^(\^)((?:[^^\s]|(?<=\\)\1|(?<=\\) )+?)(?<!\\)\1(?!\1)/,
     subscript: /^(~)((?:[^~\s]|(?<=\\)\1|(?<=\\) )+?)(?<!\\)\1(?!\1)/,
@@ -94,6 +98,8 @@ const EXCLUDE_KEYS = [
     'superscript',
     'subscript',
     'footnote_identifier',
+    'latex_inline_math',
+    'latex_display_math',
 ] as const;
 
 type InlineRuleKeys = keyof InlineRules;

@@ -405,12 +405,22 @@ export default class ExportMarkdown {
             meta: { mathStyle },
         } = state;
         const lines = text.split('\n');
-        result.push(indent + (mathStyle === '' ? '$$\n' : '```math\n'));
+        const open = mathStyle === 'gitlab'
+            ? '```math\n'
+            : mathStyle === 'brackets'
+                ? '\\[\n'
+                : '$$\n';
+        const close = mathStyle === 'gitlab'
+            ? '```\n'
+            : mathStyle === 'brackets'
+                ? '\\]\n'
+                : '$$\n';
+        result.push(indent + open);
 
         for (const line of lines)
             result.push(`${indent}${line}\n`);
 
-        result.push(indent + (mathStyle === '' ? '$$\n' : '```\n'));
+        result.push(indent + close);
 
         return result.join('');
     }

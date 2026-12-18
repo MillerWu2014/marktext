@@ -33,7 +33,7 @@ const registerMarkdownMathMode = (CodeMirror: CodeMirrorLike): void => {
     return
   }
 
-  CodeMirror.defineMode('markdown-math', function(config: AnyObj) {
+  CodeMirror.defineMode('markdown-math', function (config: AnyObj) {
     const gfmMode = CodeMirror.getMode(config, {
       name: 'gfm',
       fencedCodeBlocks: true,
@@ -45,9 +45,24 @@ const registerMarkdownMathMode = (CodeMirror: CodeMirrorLike): void => {
     // `$$` must come before `$` so the longer delimiter is matched first.
     // Block math (`$$…$$`) intentionally has no lookahead guard: a matching
     // closer typically lives on a later line, which CodeMirror's per-line
-    // tokenizer cannot see from the opener.
+    // tokenizer cannot see from the opener. TeX `\[` / `\(` are unambiguous
+    // against `$`, so they can sit in either order.
     return CodeMirror.multiplexingMode(
       gfmMode,
+      {
+        open: '\\[',
+        close: '\\]',
+        mode: stexMode,
+        delimStyle: 'formatting formatting-math formatting-math-block math-block',
+        innerStyle: 'math math-block'
+      },
+      {
+        open: '\\(',
+        close: '\\)',
+        mode: stexMode,
+        delimStyle: 'formatting formatting-math formatting-math-inline math-inline',
+        innerStyle: 'math math-inline'
+      },
       {
         open: '$$',
         close: '$$',

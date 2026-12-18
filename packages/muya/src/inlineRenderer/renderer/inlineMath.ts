@@ -16,13 +16,14 @@ export default function inlineMath(this: Renderer, {
 }: ISyntaxRenderOptions & { token: CodeEmojiMathToken }) {
     const className = this.getClassName(outerClass, block, token, cursor);
     const { i18n } = this.muya;
-    const mathSelector
-        = className === CLASS_NAMES.MU_HIDE
-            ? `span.${className}.${CLASS_NAMES.MU_MATH}`
-            : `span.${CLASS_NAMES.MU_MATH}`;
-
     const { start, end } = token.range;
     const { marker } = token;
+    const displayMode = marker === '\\[';
+    const displayClass = displayMode ? `.${CLASS_NAMES.MU_DISPLAY_MATH}` : '';
+    const mathSelector
+        = className === CLASS_NAMES.MU_HIDE
+            ? `span.${className}.${CLASS_NAMES.MU_MATH}${displayClass}`
+            : `span.${CLASS_NAMES.MU_MATH}${displayClass}`;
 
     const startMarker = this.highlight(
         h,
@@ -44,8 +45,7 @@ export default function inlineMath(this: Renderer, {
 
     const { loadMathMap } = this;
 
-    const displayMode = false;
-    const key = `${math}_${type}`;
+    const key = `${math}_${type}_${displayMode}`;
     let mathVnode = null;
     let previewSelector = `span.${CLASS_NAMES.MU_MATH_RENDER}`;
     // Inline math errors stay compact to keep the surrounding text baseline
@@ -86,8 +86,8 @@ export default function inlineMath(this: Renderer, {
                         ? { contenteditable: 'false', title: errorTitle }
                         : { contenteditable: 'false' },
                     dataset: {
-                        start: String(start + 1), // '$'.length
-                        end: String(end - 1), // '$'.length
+                        start: String(start + marker.length),
+                        end: String(end - marker.length),
                     },
                 },
                 mathVnode,

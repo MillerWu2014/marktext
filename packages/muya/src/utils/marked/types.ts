@@ -38,7 +38,7 @@ export interface IMultipleMathToken {
     raw: string;
     text: string;
     displayMode: boolean;
-    mathStyle: '' | 'gitlab';
+    mathStyle: '' | 'gitlab' | 'brackets';
 }
 
 export interface IFrontmatterToken {

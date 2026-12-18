@@ -126,6 +126,21 @@ describe('enter on `$$` — converts to a math-block', () => {
     });
 });
 
+describe('enter on `\\[` — converts to a brackets math-block', () => {
+    it('replaces the paragraph with a math-block of mathStyle brackets', async () => {
+        const muya = bootMuya('seed\n');
+        const content = contentByText(muya, 'seed');
+
+        enterWithText(muya, content, '\\[');
+
+        await flush();
+        const state = muya.getState();
+        expect(state.length).toBe(1);
+        expect(state[0].name).toBe('math-block');
+        expect((state[0] as { meta: { mathStyle: string } }).meta.mathStyle).toBe('brackets');
+    });
+});
+
 describe('enter on ```` ```js ```` — converts to a fenced code-block', () => {
     it('replaces the paragraph with a single code-block', async () => {
         const muya = bootMuya('seed\n');

@@ -115,6 +115,34 @@ function consumeBeginRules(state: ILexState, beginRules: BeginRules) {
     }
 }
 
+function tryLatexMath(state: ILexState): boolean {
+    const displayTo = state.inlineRules.latex_display_math.exec(state.src);
+    const inlineTo = displayTo ? null : state.inlineRules.latex_inline_math.exec(state.src);
+    const to = displayTo ?? inlineTo;
+    if (!to)
+        return false;
+
+    pushPending(state);
+    const marker = displayTo ? '\\[' : '\\(';
+    const token = {
+        type: 'inline_math' as const,
+        raw: to[0],
+        range: {
+            start: state.pos,
+            end: state.pos + to[0].length,
+        },
+        marker,
+        parent: state.tokens,
+        content: to[1],
+        backlash: '',
+    };
+    state.tokens.push(token);
+    state.src = state.src.substring(to[0].length);
+    state.pos = state.pos + to[0].length;
+
+    return true;
+}
+
 function tryBacklash(state: ILexState): boolean {
     const backTo = state.inlineRules.backlash.exec(state.src);
     if (!backTo)
@@ -790,6 +818,7 @@ function tryTailHeader(state: ILexState): boolean {
 // The fixed, priority-ordered inline-rule handler list the tokenizer loop
 // iterates. This array order IS the rule-precedence contract.
 const INLINE_HANDLERS: ReadonlyArray<(state: ILexState) => boolean> = [
+    tryLatexMath,
     tryBacklash,
     tryStrongEm,
     tryChunks,

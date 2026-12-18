@@ -42,11 +42,12 @@ const debug = logger('paragraph:content');
 const HTML_BLOCK_REG = /^<([a-z\d-]+)(?=\s|>)[^<>]*>$/i;
 const CODE_BLOCK_REG = /(^ {0,3}`{3,})([^` ]*)/;
 const MATH_BLOCK_REG = /^\$\$/;
+const LATEX_DISPLAY_OPEN_REG = /^\\\[$/;
 // eslint-disable-next-line regexp/no-super-linear-backtracking
 const TABLE_BLOCK_REG = /^\|.*?(\\*)\|.*?(\\*)\|/;
 
 type BlockConversion
-    = | { kind: 'math' }
+    = | { kind: 'math'; mathStyle: '' | 'brackets' }
         | { kind: 'code'; lang: string }
         | { kind: 'table' }
         | { kind: 'html'; tagName: string };
@@ -57,7 +58,10 @@ type BlockConversion
 // can never drift between the two.
 function matchBlockConversion(text: string): BlockConversion | null {
     if (MATH_BLOCK_REG.test(text))
-        return { kind: 'math' };
+        return { kind: 'math', mathStyle: '' };
+
+    if (LATEX_DISPLAY_OPEN_REG.test(text))
+        return { kind: 'math', mathStyle: 'brackets' };
 
     const codeBlockToken = text.match(CODE_BLOCK_REG);
     if (codeBlockToken)
@@ -267,7 +271,7 @@ class ParagraphContent extends Format {
                     name: 'math-block',
                     text: '',
                     meta: {
-                        mathStyle: '',
+                        mathStyle: match.mathStyle,
                     },
                 };
                 const mathBlock = ScrollPage.loadBlock('math-block').create(

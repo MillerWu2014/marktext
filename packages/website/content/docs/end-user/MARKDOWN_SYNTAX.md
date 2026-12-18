@@ -695,15 +695,17 @@ Lorem ipsum dolor sit amet, graecis denique ei vel, at duo primis mandamus.
 
 ### Inline Math Formulas
 
-Wrap one line LaTeX with a single dollar sign: <code>$</code>.
+Wrap one line LaTeX with a single dollar sign (`$...$`) or TeX parentheses (`\(...\)`).
 
 ```markdown
-For example, to show $\alpha \beta \gamma$ inline with other text, just wrap it in dollar signs.
+For example, to show $\alpha \beta \gamma$ inline with other text, wrap it in dollar signs.
+
+The same formula can also be written as \(\alpha \beta \gamma\).
 ```
 
 ### Block Math Formulas
 
-Two consecutive dollar signs are used to denote multiple lines of math formulas: <code>$$</code>.
+Two consecutive dollar signs (`$$`) or TeX brackets (`\[...\]`) denote display math. `\[...\]` formulas are always centered.
 
 For example, this:
 
@@ -722,6 +724,12 @@ or
 $$
 m=\frac{b_y-a_y}{b_x-a_x}
 $$
+
+or
+
+\[
+m=\frac{b_y-a_y}{b_x-a_x}
+\]
 ```
 
 <br>

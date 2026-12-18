@@ -166,6 +166,14 @@ $$
 `;
         expect(roundTrip(md)).toBe(md);
     });
+
+    it('round-trips a `\\[`-delimited math block', () => {
+        const md = `\\[
+a^2 + b^2 = c^2
+\\]
+`;
+        expect(roundTrip(md)).toBe(md);
+    });
 });
 
 describe('stateToMarkdown — table round-trip', () => {

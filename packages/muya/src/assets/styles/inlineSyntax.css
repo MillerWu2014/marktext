@@ -319,6 +319,24 @@ blockquote .mu-hide.mu-math > .mu-math-render {
     color: var(--editor-color-50);
 }
 
+/* `\[...\]` display math: full-width centered preview once the source is hidden.
+   Editing (not `.mu-hide`) keeps the compact inline popup so the delimiters stay
+   in the paragraph flow. After the generic `.mu-hide.mu-math` rules so this
+   wins on width/display without a specificity fight. */
+.mu-hide.mu-math.mu-display-math {
+    display: block;
+    width: 100%;
+
+    text-align: center;
+}
+
+.mu-hide.mu-math.mu-display-math > .mu-math-render {
+    display: block;
+    width: 100%;
+
+    text-align: center;
+}
+
 /* header space */
 .mu-header-tight-space {
     margin-left: -0.3em;

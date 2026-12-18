@@ -155,6 +155,7 @@ export const CLASS_NAMES = genUpper2LowerKeyHash([
     'MU_LIST_ITEM',
     'MU_LOOSE_LIST_ITEM',
     'MU_MATH',
+    'MU_DISPLAY_MATH',
     'MU_MATH_TEXT',
     'MU_MATH_RENDER',
     'MU_RUBY',

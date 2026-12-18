@@ -107,10 +107,13 @@ function getOffset(offset: number, token: Token) {
 
         case 'em':
 
-        case 'inline_code':
+        case 'inline_code': {
+            const markerLen = type === 'strong' || type === 'del' ? 2 : 1;
+            return markeredOffset(dis, len, markerLen, markerLen);
+        }
 
         case 'inline_math': {
-            const markerLen = type === 'strong' || type === 'del' ? 2 : 1;
+            const markerLen = (token as CodeEmojiMathToken).marker.length;
             return markeredOffset(dis, len, markerLen, markerLen);
         }
 
