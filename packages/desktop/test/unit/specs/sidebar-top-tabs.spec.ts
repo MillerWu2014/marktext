@@ -14,6 +14,7 @@ describe('sidebar files/search/toc tabs', () => {
   it('lays the icon bar out as a top row, not a side strip', () => {
     expect(sidebarVue).toMatch(/\.side-bar\s*\{[^}]*flex-direction:\s*column/)
     expect(sidebarVue).toMatch(/\.left-column\s*\{[^}]*flex-direction:\s*row/)
+    expect(sidebarVue).toMatch(/\.left-column\s*\{[^}]*justify-content:\s*center/)
     expect(sidebarVue).toMatch(/\.left-column ul\s*\{[^}]*flex-direction:\s*row/)
   })
 
