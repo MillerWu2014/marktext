@@ -2,11 +2,11 @@ import { expect, test } from '@playwright/test'
 import type { ElectronApplication, Page } from 'playwright'
 import { launchWithMarkdown } from './helpers'
 
-// #2421 — toggling the sidebar via its left-column icons must not lose state.
-// Two bugs: (1) collapsing to the icon strip persisted the clamped 220px width
-// instead of the real width, so re-expanding shrank the sidebar; (2) the tree's
+// #2421 — toggling the files/search/toc tabs must not lose state.
+// Two bugs: (1) closing the files panel persisted a clamped 220px width
+// instead of the real width, so re-opening shrank the sidebar; (2) the tree's
 // collapsed sections (Opened files / Directories) are local refs under a v-if,
-// so collapsing the sidebar destroyed the tree and reset them on re-expand.
+// so closing the panel destroyed the tree and reset them on re-open.
 // These drive the real built app.
 
 const filesIcon = (page: Page) =>
@@ -55,16 +55,18 @@ test.describe('#2421 sidebar state survives icon toggle', () => {
     const widened = await sideBarWidth(page)
     expect(widened).toBeGreaterThanOrEqual(300)
 
-    await filesIcon(page).click() // collapse to icon strip
+    await filesIcon(page).click() // hide the files panel; top tabs stay put
     await page.waitForFunction(() => {
-      const el = document.querySelector('.side-bar') as HTMLElement | null
-      return !!el && el.getBoundingClientRect().width <= 50
+      const tree = document.querySelector('.side-bar .tree-view') as HTMLElement | null
+      return !tree || tree.offsetParent === null
     }, null, { timeout: 5000 })
+    const collapsed = await sideBarWidth(page)
+    expect(collapsed).toBeGreaterThanOrEqual(300)
 
-    await filesIcon(page).click() // re-expand
+    await filesIcon(page).click() // re-open files
     await page.waitForFunction(() => {
-      const el = document.querySelector('.side-bar') as HTMLElement | null
-      return !!el && el.getBoundingClientRect().width > 50
+      const tree = document.querySelector('.side-bar .tree-view') as HTMLElement | null
+      return !!(tree && tree.offsetParent !== null)
     }, null, { timeout: 5000 })
 
     const reExpanded = await sideBarWidth(page)

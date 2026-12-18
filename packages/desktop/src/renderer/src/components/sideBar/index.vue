@@ -3,7 +3,7 @@
     v-show="showSideBar"
     ref="sideBar"
     class="side-bar"
-    :style="[!rightColumn ? { 'min-width': '45px' } : {}, { width: `${finalSideBarWidth}px` }]"
+    :style="{ width: `${finalSideBarWidth}px` }"
   >
     <div class="left-column">
       <ul>
@@ -77,7 +77,6 @@ const { tabs } = storeToRefs(editorStore)
 
 const finalSideBarWidth = computed<number>(() => {
   if (!showSideBar.value) return 0
-  if (rightColumn.value === '') return 45
   return sideBarViewWidth.value < 220 ? 220 : sideBarViewWidth.value
 })
 
@@ -116,19 +115,10 @@ onMounted(() => {
 
 const handleLeftIconClick = (name: string): void => {
   if (rightColumn.value === name) {
-    // Capture the expanded width BEFORE collapsing: once rightColumn is '',
-    // finalSideBarWidth evaluates to the 45px icon strip and would overwrite
-    // the user's real width with the clamped 220px minimum (#2421).
-    const widthToPersist = finalSideBarWidth.value
     layoutStore.SET_LAYOUT({ rightColumn: '' })
-    layoutStore.CHANGE_SIDE_BAR_WIDTH(widthToPersist)
   } else {
-    const needDispatch = rightColumn.value === ''
     layoutStore.SET_LAYOUT({ rightColumn: name })
     sideBarViewWidth.value = +sideBarWidth.value
-    if (needDispatch) {
-      layoutStore.CHANGE_SIDE_BAR_WIDTH(finalSideBarWidth.value)
-    }
   }
 }
 
@@ -142,6 +132,7 @@ const handleLeftBottomClick = (name: string): void => {
 <style scoped>
 .side-bar {
   display: flex;
+  flex-direction: column;
   flex-shrink: 0;
   flex-grow: 0;
   width: 280px;
@@ -152,6 +143,9 @@ const handleLeftBottomClick = (name: string): void => {
   user-select: none;
   background: var(--sideBarBgColor);
   border-right: 1px solid var(--itemBgColor);
+  /* Title bar is position:fixed over the window top, including this pane. */
+  padding-top: var(--titleBarHeight);
+  box-sizing: border-box;
 }
 
 .side-bar .left-column svg {
@@ -159,13 +153,15 @@ const handleLeftBottomClick = (name: string): void => {
 }
 
 .left-column {
-  height: 100%;
-  width: 45px;
+  height: 36px;
+  width: 100%;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   justify-content: space-between;
-  padding-top: 28px;
+  align-items: center;
+  flex-shrink: 0;
   box-sizing: border-box;
+  border-bottom: 1px solid var(--itemBgColor);
 }
 
 .left-column > ul {
@@ -175,14 +171,14 @@ const handleLeftBottomClick = (name: string): void => {
 .left-column ul {
   list-style: none;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   margin: 0;
   padding: 0;
 }
 
 .left-column ul > li {
-  width: 45px;
-  height: 45px;
+  width: 36px;
+  height: 36px;
   margin: 0;
   padding: 0;
   display: flex;
@@ -209,7 +205,8 @@ const handleLeftBottomClick = (name: string): void => {
 
 .right-column {
   flex: 1;
-  width: calc(100% - 50px);
+  width: 100%;
+  min-height: 0;
   overflow: hidden;
 }
 
