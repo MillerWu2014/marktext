@@ -1,6 +1,6 @@
 {
   "name": "mdcomment-monorepo",
-  "version": "0.20.0-dev",
+  "version": "0.2.0",
   "description": "MDComment monorepo root",
   "private": true,
   "homepage": "https://github.com/MillerWu2014/marktext",

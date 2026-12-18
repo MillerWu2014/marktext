@@ -1,6 +1,6 @@
 {
   "name": "mdcomment",
-  "version": "0.20.0-dev",
+  "version": "0.2.0",
   "description": "MDComment",
   "main": "./out/main/index.js",
   "author": {
